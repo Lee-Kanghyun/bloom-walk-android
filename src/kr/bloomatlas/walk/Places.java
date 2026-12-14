@@ -9,7 +9,7 @@ import java.util.*;
 final class Places implements Closeable {
     final SQLiteDatabase db;
     Places(Context context) throws IOException {
-        File file=new File(context.getFilesDir(),"places-v1.db");
+        File file=new File(context.getFilesDir(),"places-v3.db");
         if(!file.exists()){
             File staging=new File(context.getFilesDir(),"places.tmp");
             try(InputStream in=context.getAssets().open("places.db"); OutputStream out=new FileOutputStream(staging)){
@@ -19,6 +19,8 @@ final class Places implements Closeable {
             if(!staging.renameTo(file))throw new IOException("후보 데이터 설치 실패");
         }
         db=SQLiteDatabase.openDatabase(file.toString(),null,SQLiteDatabase.OPEN_READONLY|SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+        context.deleteFile("places-v1.db");
+        context.deleteFile("places-v2.db");
     }
     static final class Hit {
         final long id,mask; final String name; final double lat,lng,distance;

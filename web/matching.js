@@ -45,11 +45,11 @@ export function overpassQuery(box,selection){
   const selected=osmOnly(selection).filter(id=>id!=='stadium').map(id=>ordinary[id]);
   let clauses=selectors(selected,b);
   if(selection.has('stadium')){
-    const venues=new Set(stadiumReports.filter(({lat,lng})=>
-      lat>=box[0]&&lat<=box[2]&&lng>=box[1]&&lng<=box[3]).map(report=>report.osmId));
-    for(const venue of venues){
+    const venues=new Map(stadiumReports.filter(({lat,lng})=>
+      lat>=box[0]&&lat<=box[2]&&lng>=box[1]&&lng<=box[3]).map(report=>[report.osmId,report.leisure||'stadium']));
+    for(const [venue,leisure] of venues){
       const [type,id]=venue.split('/');
-      clauses+=type+'('+id+')["leisure"="stadium"];';
+      clauses+=type+'('+id+')["leisure"="'+leisure+'"];';
     }
   }
   return clauses?'[out:json][timeout:22];('+clauses+');out geom;':null;

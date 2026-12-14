@@ -65,7 +65,9 @@ function drawList(){
     const image=document.createElement('span');image.className='point-icon';image.innerHTML=sprite(p.kind);b.append(image);
     const title=document.createElement('span');title.className='point-name';
     const name=document.createElement('strong');name.textContent=p.name;
-    const kind=document.createElement('small');kind.textContent=p.kinds.map(id=>kinds[id].name).join(' · ')+(p.report?' · 아이콘 제보':' · OSM 추정');
+    const kind=document.createElement('small');
+    const source=p.report?.facility?'시설명 제보':p.report?'아이콘 제보':'OSM 추정';
+    kind.textContent=[...p.kinds.map(id=>kinds[id].name),source].join(' · ');
     title.append(name,kind);b.append(title);
     const distance=document.createElement('span');distance.className='point-distance';distance.textContent=formatDistance(d);b.append(distance);
     b.onclick=()=>choose(p,true);fragment.append(b);
@@ -196,8 +198,8 @@ $('close-dialog').onclick=()=>$('dialog').close();
 $('dialog').onclick=e=>{if(e.target===$('dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dialog').close()}};
 $('nav-map').onclick=()=>{map.closePopup();$('map-title').scrollIntoView({block:'nearest'})};
 $('sources').onclick=()=>dialog('데이터 출처 및 이용 안내',
-  '<p>대한민국 후보지는 <a href="https://download.geofabrik.de/asia/south-korea.html" target="_blank" rel="noopener">Geofabrik</a>의 2026년 11월 27일 OpenStreetMap 추출본을 사용해요. 추가한 장소의 데이터는 주변 구역 단위로 받아요. ‘이 지역 다시 찾기’는 선택한 모종의 최신 태그를 Overpass에 조회해요.</p>'+
-  '<p>경기장은 커뮤니티 제보 좌표에 핀을 표시하고 그 지점까지의 거리를 계산해요. 다른 핀은 장소의 대표 위치에 표시해요. 면적이 있는 장소는 경계까지, 다리는 선까지 거리를 계산해요. 구역 안에서는 0 m예요. 국내 상세 지형은 약 4 m 단위로 단순화했어요. 알림 반경은 이 지도의 설정이며, 게임의 탐지 범위와 다를 수 있어요.</p>'+
+  '<p>대한민국 후보지는 <a href="https://download.geofabrik.de/asia/south-korea.html" target="_blank" rel="noopener">Geofabrik</a>의 2026년 11월 27일 OpenStreetMap 추출본을 사용하며, 수족관 후보는 2026년 12월 12일 추출본을 사용해요. 추가한 장소의 데이터는 주변 구역 단위로 받아요. ‘이 지역 다시 찾기’는 선택한 모종의 최신 태그를 Overpass에 조회해요.</p>'+
+  '<p>경기장은 탐지 좌표가 있으면 제보 위치, 시설명만 있으면 해당 시설의 대표 위치에 핀을 표시하고 그 지점까지의 거리를 계산해요. 다른 핀은 장소의 대표 위치에 표시해요. 면적이 있는 장소는 경계까지, 다리는 선까지 거리를 계산해요. 구역 안에서는 0 m예요. 국내 상세 지형은 약 4 m 단위로 단순화했어요. 알림 반경은 이 지도의 설정이며, 게임의 탐지 범위와 다를 수 있어요.</p>'+
   '<p>산책을 시작하면 홈 화면·다른 앱·화면 잠금 중에도 국내 후보지를 기기 안에서 확인해요. 알림 창에서 산책을 종료할 수 있어요.</p>'+
   '<p>모종 도감에 피크민 위키의 태그, 공식 획득 조건, 레딧과 국내 커뮤니티의 관찰 사례를 함께 표시했어요. 게임은 다른 장소 데이터도 사용해 같은 식당이나 공원에서도 결과가 달라질 수 있어요. 핀을 누르면 해당 장소에서 일치한 OSM 태그가 표시돼요. 현장에서는 모종 서치의 ‘주변 장소’ 아이콘을 먼저 확인하세요.</p>'+
   '<p>위치 기록은 저장하지 않아요. 온라인 조회 시 지도 영역이나 내 위치 주변 범위가 지도 서비스로 전송돼요. 기기에는 모종 종류와 반경 설정을 저장해요.</p>'+

@@ -86,16 +86,17 @@ export function showPlace(p,ref,fromList){
   }
   const box=document.createElement('div');
   row('strong',p.name,box);
-  row('small',p.kinds.map(k=>kinds[k].name).join(' · ')+(p.report?' · 아이콘 제보 지점':' · OSM 추정 후보'),box);
+  row('small',p.kinds.map(k=>kinds[k].name).join(' · ')+(p.report?.facility?' · 시설명 제보':p.report?' · 아이콘 제보 지점':' · OSM 추정 후보'),box);
   row('small',ref.label+' '+formatDistance(distanceTo(ref.pos,p)),box);
   for(const kind of p.kinds){
     if(p.evidence?.[kind]?.length)row('small',kinds[kind].name+' 판정 근거 · '+p.evidence[kind].join(', '),box);
     row('p',kinds[kind].note,box);
   }
   if(p.report){
-    const source=row('a',p.report.date+' · 커뮤니티 제보 원문',box);
+    const source=row('a',(p.report.date?p.report.date+' · ':'')+'커뮤니티 제보 원문',box);
     source.href=p.report.url;source.target='_blank';source.rel='noopener';
-    row('small',p.lat+'°, '+p.lng+'° · OSM 경기장까지 '+formatDistance(p.offset),box);
+    if(p.report.note)row('small',p.report.note,box);
+    row('small',p.report.facility?'시설 대표 위치 기준':p.lat+'°, '+p.lng+'° · OSM 경기장까지 '+formatDistance(p.offset),box);
   }
   const link=row('a','OpenStreetMap에서 보기',box);
   link.href='https://www.openstreetmap.org/'+(p.osmId||p.id);link.target='_blank';link.rel='noopener';

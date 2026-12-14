@@ -27,7 +27,10 @@ function connect(paths){
 }
 export function makePlace(e){
   const t=e.tags||{};
-  const matches=matchKinds(t),kind=matches[0];
+  const matches=matchKinds(t);
+  const pitchReport=t.leisure==='pitch' && stadiumReports.find(r=>r.leisure==='pitch' && r.osmId===e.type+'/'+e.id);
+  if(pitchReport)matches.push('stadium');
+  const kind=matches[0];
   if(!kind)return null;
   const ways=e.members?.filter(m=>m.type==='way' && m.geometry?.length) || [];
   const outer=e.geometry?.length?[e.geometry]:connect(ways.filter(m=>m.role!=='inner').map(m=>m.geometry));
@@ -42,6 +45,7 @@ export function makePlace(e){
   const name=t['name:ko']||t.name||t['name:en']||('이름 없는 '+kinds[kind].label);
   const linear=t.area==='no'||(t.area!=='yes'&&(t.highway||t.railway)&&t.bridge);
   const evidence=Object.fromEntries(matches.map(id=>[id,matchedRules(id,t)]));
+  if(pitchReport)evidence.stadium=['leisure=pitch · 보조경기장 현장 제보'];
   return {evidence,id:e.type+'/'+e.id,kind,kinds:matches,name,lat,lng,outer:linear?[]:outer,inner,paths,bounds:paths.length?[south,west,north,east]:[lat,lng,lat,lng]};
 }
 // Both the offline extract and live refresh go through this join before
@@ -58,7 +62,7 @@ export function placesForElement(element){
     const offset=distanceTo(report,venue);
     if(offset>stadiumMatchMetres)continue;
     const {lat,lng}=report;
-    places.push({id:'stadium/'+lat+','+lng,osmId:venue.id,name:venue.name,kind:'stadium',kinds:['stadium'],
+    places.push({id:'stadium/'+lat+','+lng,osmId:venue.id,name:report.name||venue.name,kind:'stadium',kinds:['stadium'],
       evidence:{stadium:venue.evidence.stadium},report,offset,lat,lng,bounds:[lat,lng,lat,lng],outer:[],inner:[],paths:[]});
   }
   return places;
